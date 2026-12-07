@@ -9,8 +9,12 @@
 .ct-search .wz-field { width: 100%; }
 .ct-list { padding: 0 4px 24px; }
 .ct-group { margin-top: 6px; }
-.ct-letter { position: sticky; top: 0; z-index: 1; margin: 0; padding: 6px 12px 4px; font-size: var(--wz-text-sm); font-weight: 600; color: var(--ink-3); background: color-mix(in srgb, var(--canvas) 70%, transparent); backdrop-filter: blur(8px); }
-.wz-hosted .ct-letter { background: none; backdrop-filter: none; }
+/* Floating panels that carry text are solid in every skin, hosted or on its own (James, 28 Oct 2026; issue 14).
+   Hosted, the shell hands over a transparent canvas and near-transparent surfaces and no --wz-panel, so these
+   panels sit on --app-panel; on its own they sit on the page's own solid canvas, the tint they always had. */
+:root { --app-panel: var(--wz-panel, var(--wz-base, #05030c)); --ct-under: var(--canvas, var(--app-panel)); }
+html.wz-hosted, html[data-wz-hosted] { --ct-under: var(--app-panel); }
+.ct-letter { position: sticky; top: 0; z-index: 1; margin: 0; padding: 6px 12px 4px; font-size: var(--wz-text-sm); font-weight: 600; color: var(--ink-3); background: var(--ct-under); }
 .ct-row { min-height: 56px; }
 .ct-star { color: var(--accent); font-size: var(--wz-text-md); }
 .ct-none { padding: 24px 16px; color: var(--ink-3); text-align: center; }
@@ -95,7 +99,7 @@ html[data-color-scheme=light]:not(.wz-hosted) .wz-sheet { background: var(--canv
 .ct-body { flex: 1; min-height: 0; display: flex; }
 .ct-body > .wz-scroll { flex: 1; min-width: 0; }
 .ct-pane { flex: 1; min-width: 0; overflow-y: auto; padding: var(--wz-space-4, 16px) var(--wz-gutter, 20px) 24px; border-left: 1px solid var(--line); scrollbar-width: thin; }
-.ct-pane .ct-pane-x { position: sticky; top: 0; float: right; }
+.ct-pane .ct-pane-x { position: sticky; top: 0; float: right; background: linear-gradient(var(--fill), var(--fill)) var(--ct-under); }
 .ct-body.has-pane > .wz-scroll { flex: 0 0 360px; }
 .ct-body.has-pane .ct-list { columns: auto; }
 .ct-row[aria-current="true"] { background: color-mix(in srgb, var(--accent) 16%, transparent); }
