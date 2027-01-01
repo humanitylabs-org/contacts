@@ -430,5 +430,16 @@ if (!window.WizardApp || WizardApp.version !== 1) {
   WizardApp.ready({name: 'contacts', version: '0.4.2'});
   WizardApp.back.register({canGoBack: () => false, back: () => false});
 }
-load();
+// A link to one person (wizard-os#2017): #contact=<id>, from the agent's tools. Dropped once read, so a reload never
+// opens it again.
+function openLinked() {
+  const m = /^#contact=(c_[0-9a-f]{12})$/.exec(location.hash);
+  if (!m) return;
+  try { history.replaceState(history.state, '', location.pathname + location.search); } catch (_) {}
+  // Something half typed stays: he closes it first, then taps the link again.
+  if (document.querySelector('dialog[open]:not(#view)')) { toast('Save or close this first, then tap the link again.'); return; }
+  closeView();   // another person's card never stands in for this one
+  openContact(m[1]);
+}
+load().then(openLinked); addEventListener('hashchange', openLinked);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });

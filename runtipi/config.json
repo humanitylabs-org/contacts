@@ -10,8 +10,8 @@
     "utilities"
   ],
   "description": "People, phones, emails, accounts on each network, photos and notes. Import and export vCard.",
-  "tipi_version": 17,
-  "version": "0.4.6",
+  "tipi_version": 18,
+  "version": "0.4.7",
   "source": "https://github.com/oscarhenrycollins/contacts",
   "exposable": false,
   "supported_architectures": [
@@ -19,7 +19,7 @@
     "arm64"
   ],
   "created_at": 1793325837139,
-  "updated_at": 1796639713071,
+  "updated_at": 1798822725992,
   "dynamic_config": true,
   "min_tipi_version": "4.8.0",
   "uid": 1000,
