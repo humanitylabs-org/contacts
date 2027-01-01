@@ -67,6 +67,20 @@ const STUB = 'window.WizardApp = {version: 1, ready() {}, shell: {toast(i, t) { 
     await page.locator('#more').click();
     await page.locator('#tools[open]').getByRole('button', {name: 'My card & QR codes'}).waitFor();
     await page.screenshot({path: path.join(out, `menu-${label}.png`)});
+    // A link to one person (wizard-os#2017): #contact=<id> opens exactly that one, cold and while Contacts is open.
+    await page.locator('#tools').evaluate(d => d.close());
+    const people = (await (await fetch(base + 'api/contacts')).json()).contacts, ana = people.find(c => c.name === 'Ana Souza'), other = people.find(c => c.name === 'New Person ' + label);
+    const top = name => page.locator(view + ' .ct-top h2', {hasText: name}).waitFor(), tap = id => page.evaluate(i => { location.hash = '#contact=' + i; }, id);
+    await page.goto(base + '?cold#contact=' + ana.id); await top('Ana Souza');
+    assert.equal(await page.evaluate(() => location.hash), '', 'dropped once read, so a reload does not open it again');
+    await tap(other.id); await top(other.name);
+    assert.equal(await page.locator('#view[open], #pane:not([hidden])').count(), 1, 'the second link replaces the open card');
+    await tap('c_000000000000'); await page.waitForFunction(() => /not found/i.test(document.getElementById('status').textContent));
+    assert.equal(await page.locator('#view[open], #pane:not([hidden])').count(), 0, 'nobody else stands in for a person who is gone');
+    await page.locator('#add').click(); await page.locator('#edit[open] input[name=name]').fill('Half typed');
+    await tap(ana.id); await page.waitForFunction(() => /then tap the link again/.test(window.__toast || ''));
+    assert.equal(await page.locator('#edit input[name=name]').inputValue(), 'Half typed', 'what he typed stays');
+    assert.equal(await page.locator('#view[open], #pane:not([hidden])').count(), 0);
     assert.deepEqual(errors, []);
     done.push(label); await ctx.close();
   }

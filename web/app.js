@@ -437,7 +437,7 @@ function openLinked() {
   if (!m) return;
   try { history.replaceState(history.state, '', location.pathname + location.search); } catch (_) {}
   // Something half typed stays: he closes it first, then taps the link again.
-  if (document.querySelector('dialog[open]:not(#view)')) { say('Save or close this first, then tap the link again.', 'note'); return; }
+  if (document.querySelector('dialog[open]:not(#view)')) { toast('Save or close this first, then tap the link again.'); return; }
   closeView();   // another person's card never stands in for this one
   openContact(m[1]);
 }

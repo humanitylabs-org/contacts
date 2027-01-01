@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 -m unittest tests/test_contacts.py
+      - run: python3 -m unittest tests/test_contacts.py tests/test_item_links.py
   publish:
     needs: test
     runs-on: ubuntu-latest
