@@ -25,7 +25,7 @@ from xml.sax.saxutils import escape as xml_escape
 ROOT = Path(__file__).resolve().parent.parent if '__file__' in globals() else Path(os.environ.get('APP_ROOT', '.')).resolve()
 DATA = Path(os.environ.get('DATA_DIR', ROOT / '.data'))
 APP_ID = 'contacts'
-VERSION = '0.4.6'
+VERSION = '0.4.7'
 STATIC_TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml'}
 NETWORK = re.compile(r'[a-z][a-z0-9_-]{0,30}')
 PHOTO_MAX = 400 * 1024
@@ -1153,10 +1153,25 @@ def dav_report(base, body):
         c.close()
 
 
+# ---------- a link to one item (wizard-os#2017, wizard-os spec/ITEM_LINKS.md) ----------
+
+def item_link(place):
+    """A relative link that opens this app inside Wizard at one item, e.g. `#contact=<id>` (web/app.js openLinked)."""
+    return f'/wizard-os-home/?open={APP_ID}&page=' + quote(place, safe='')
+
+
+def add_links(value):
+    """An answer with a `link` for each contact it names."""
+    def one(c):
+        return {**c, 'link': item_link('#contact=' + c['id'])} if isinstance(c, dict) and c.get('id') else c
+    return {**value, **{k: one(value[k]) for k in ('contact',) if k in value},
+            **{k: [one(c) for c in value[k]] for k in ('contacts',) if isinstance(value.get(k), list)}}
+
+
 TOOLS = [
-    {'name': 'contacts_search', 'description': "Search the owner's contacts by name, nickname, company, phone, email or account. Empty query lists everyone.",
+    {'name': 'contacts_search', 'description': "Search the owner's contacts by name, nickname, company, phone, email or account. Empty query lists everyone. Each has a `link` that opens that person in Contacts. When you mention one to the owner, give its `link` as a Markdown link, copied exactly.",
      'inputSchema': {'type': 'object', 'properties': {'query': {'type': 'string'}, 'limit': {'type': 'integer', 'minimum': 1, 'maximum': 500}}}},
-    {'name': 'contacts_get', 'description': 'One contact with phones, emails, accounts per network, notes and birthday.',
+    {'name': 'contacts_get', 'description': 'One contact with phones, emails, accounts per network, notes and birthday; `link` opens that person in Contacts.',
      'inputSchema': {'type': 'object', 'properties': {'id': {'type': 'string'}}, 'required': ['id']}},
     {'name': 'contacts_lookup', 'description': 'Find who owns an email, a phone number, or an account on a network (network + value).',
      'inputSchema': {'type': 'object', 'properties': {'email': {'type': 'string'}, 'phone': {'type': 'string'}, 'network': {'type': 'string'}, 'value': {'type': 'string'}}}},
@@ -1201,6 +1216,7 @@ def rpc(msg):
             value = call_tool(p.get('name'), p.get('arguments') or {})
             if value is None:
                 return {'jsonrpc': '2.0', 'id': i, 'error': {'code': -32602, 'message': 'Unknown tool.'}}
+            value = add_links(value)
             r = {'content': [{'type': 'text', 'text': json.dumps(value)}], 'structuredContent': value, 'isError': False}
         elif m == 'ping':
             r = {}
